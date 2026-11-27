@@ -1,175 +1,199 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Héctor Vega <mxhectorvega@gmail.com>
-"""Genera el banner vectorial del perfil de GitHub.
+"""Genera el banner del perfil de GitHub.
 
-Paleta tomada del escudo de la Capitanía: azul marino institucional (#00002e),
-verde de la costa (#007234) y dorado del cabo del anillo. El escudo se embebe
-en base64 para que el banner sea un archivo autocontenido.
+La identidad no es un logo: es el propio entorno. La paleta sale del
+`foot.ini` del autor (su terminal), que es la definición literal de su
+identidad visual:
 
-Composición en tres columnas —escudo · identidad · panel técnico— para que el
-peso visual no se cargue a la izquierda.
+    background #0f0f0f   foreground #dddddd   black   #263640
+    red        #d12f2c   green      #819400   yellow  #b08500
+    blue       #2587cc   magenta    #696ebf   cyan    #289c93
+    white      #bfbaac                        acento  #576ba5
+
+La composición es una ventana de terminal a la izquierda y un panel de
+especificaciones a la derecha: el lenguaje visual del propio autor.
 
 Salida: assets/banner-oscuro.svg y assets/banner-claro.svg
 """
 
 from __future__ import annotations
 
-import base64
-import math
-from io import BytesIO
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 ASSETS = RAIZ / "assets"
 
 ANCHO, ALTO = 1280, 340
-ESCUDO = 196
 
-# Paleta
-MARINO = "#00002e"
-MARINO_CLARO = "#0d1b3e"
-AZUL = "#4a90d9"
-AZUL_TENUE = "#9dc0e6"
-GRIS = "#a8bfd8"
-DORADO = "#c8a44a"
-BLANCO = "#f7f7f7"
+# --- paleta, tomada del foot.ini del autor ---
+BG = "#0f0f0f"
+BG2 = "#15181c"
+BARRA = "#1b1f24"
+TEXTO = "#dddddd"
+DIM = "#78838f"
+AZUL = "#2587cc"
+VIOLETA = "#576ba5"
+CIAN = "#289c93"
+AMARILLO = "#b08500"
+VERDE = "#819400"
+ROJO = "#d12f2c"
 
-NOMBRE = "Héctor Vega"
-LINEA1 = "Secretaría de Marina · Autoridad Marítima Nacional"
-LINEA2 = "Capitanía de Puerto Regional en Veracruz"
-LINEA3 = "Departamento de TIC y Meteorología"
-LEMA = "Infraestructura, redes y sistemas para la operación portuaria"
-COORD = "19.20° N · 96.11° O"
-TZ = "UTC−6 · CST"
+# --- variante clara (mismos acentos, fondo invertido) ---
+L_BG = "#f4f5f7"
+L_BG2 = "#e9ecf0"
+L_BARRA = "#dfe3e9"
+L_TEXTO = "#16181c"
+L_DIM = "#5b6672"
 
-FUENTE = "Segoe UI, Ubuntu, Helvetica Neue, Arial, sans-serif"
 MONO = "SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace"
-SERIF = "Georgia, Times New Roman, serif"
+FUENTE = "Segoe UI, Ubuntu, Helvetica Neue, Arial, sans-serif"
+
+USUARIO = "hector"
+HOST = "vega"
+
+#: (etiqueta, valor, color) del panel de especificaciones.
+#: Todo verificado en los repositorios públicos del autor.
+SPECS = [
+    ("os",     "Arch Linux",                    AZUL),
+    ("wm",     "Hyprland · bspwm · sway",       CIAN),
+    ("shell",  "zsh",                           VERDE),
+    ("term",   "foot · alacritty · kitty",      AMARILLO),
+    ("stack",  "suckless · C · Python",         "#9aa0e0"),
+    ("home",   "self-hosted",                   ROJO),
+]
+
+#: Líneas que se escriben dentro de la terminal.
+TERMINAL = [
+    ("prompt", "whoami"),
+    ("salida", "Héctor Vega", TEXTO),
+    ("prompt", "cat ~/intereses"),
+    ("salida", "linux · dotfiles · suckless · homelab · streaming", DIM),
+]
 
 
-def escudo_b64() -> str:
-    """Escudo recortado en círculo, en base64, para embeber en el SVG."""
-    from PIL import Image, ImageDraw
-
-    im = Image.open(ASSETS / "escudo.jpg").convert("RGB")
-    lado = min(im.size)
-    im = im.crop(((im.width - lado) // 2, (im.height - lado) // 2,
-                  (im.width - lado) // 2 + lado, (im.height - lado) // 2 + lado))
-    im = im.resize((ESCUDO * 2, ESCUDO * 2), Image.LANCZOS)
-    mascara = Image.new("L", (ESCUDO * 4, ESCUDO * 4), 0)
-    ImageDraw.Draw(mascara).ellipse([0, 0, ESCUDO * 4 - 1, ESCUDO * 4 - 1], fill=255)
-    mascara = mascara.resize((ESCUDO * 2, ESCUDO * 2), Image.LANCZOS)
-    salida = Image.new("RGBA", (ESCUDO * 2, ESCUDO * 2), (0, 0, 0, 0))
-    salida.paste(im.convert("RGBA"), (0, 0), mascara)
-    buf = BytesIO()
-    salida.save(buf, format="PNG", optimize=True)
-    return base64.b64encode(buf.getvalue()).decode()
-
-
-def radar(cx: float, cy: float) -> str:
-    """Motivo de radar: aros concéntricos tenues y radios cada 30°."""
-    partes = []
-    for r in (60, 110, 160, 210, 260, 310, 360):
-        op = max(0.025, 0.085 - r / 5200)
-        partes.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" '
-                      f'stroke="{AZUL}" stroke-width="1" opacity="{op:.3f}"/>')
-    for g in range(0, 360, 30):
-        x = cx + 360 * math.cos(math.radians(g))
-        y = cy + 360 * math.sin(math.radians(g))
-        partes.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" '
-                      f'stroke="{AZUL}" stroke-width="1" opacity="0.045"/>')
-    return "".join(partes)
+def _specs(x: float, y: float, ancho: float, alto: float, oscuro: bool) -> str:
+    """Panel derecho: las especificaciones, en monoespaciada."""
+    dim = DIM if oscuro else L_DIM
+    texto = TEXTO if oscuro else L_TEXTO
+    relleno = "#101418" if oscuro else "#ffffff"
+    borde = "#23282e" if oscuro else "#d3d9e0"
+    filas = []
+    for i, (etiqueta, valor, color) in enumerate(SPECS):
+        fy = y + 52 + i * 25
+        filas.append(
+            f'<text x="{x + 22}" y="{fy}" fill="{color}" font-size="13" '
+            f'font-family="{MONO}" letter-spacing="0.4">{etiqueta}</text>'
+            f'<text x="{x + 92}" y="{fy}" fill="{texto}" font-size="13" '
+            f'font-family="{MONO}" letter-spacing="0.2">{valor}</text>')
+    return f'''
+  <g>
+    <rect x="{x}" y="{y}" width="{ancho}" height="{alto}" rx="9"
+          fill="{relleno}" stroke="{borde}" stroke-width="1"/>
+    <circle cx="{x + 22}" cy="{y + 22}" r="3.5" fill="{AZUL}"/>
+    <text x="{x + 36}" y="{y + 27}" fill="{dim}" font-size="11.5"
+          font-family="{MONO}" letter-spacing="1.8">SPECS</text>
+    <line x1="{x + 22}" y1="{y + 38}" x2="{x + ancho - 22}" y2="{y + 38}"
+          stroke="{borde}" stroke-width="1"/>
+    {"".join(filas)}
+  </g>'''
 
 
-def panel(x: float, y: float, ancho: float, alto: float, oscuro: bool) -> str:
-    """Panel técnico a la derecha: le da peso y equilibra la composición."""
-    tx = GRIS if oscuro else AZUL_TENUE
-    relleno = "#050a16" if oscuro else "#08122a"
+def _terminal(x: float, y: float, ancho: float, alto: float, oscuro: bool) -> str:
+    """Ventana de terminal con la barra de título y el prompt."""
+    barra = BARRA if oscuro else L_BARRA
+    relleno = BG2 if oscuro else L_BG2
+    texto = TEXTO if oscuro else L_TEXTO
+    dim = DIM if oscuro else L_DIM
+    borde = "#23282e" if oscuro else "#d3d9e0"
+
+    lineas = []
+    fy = y + 96
+    for item in TERMINAL:
+        if item[0] == "prompt":
+            lineas.append(
+                f'<text x="{x + 28}" y="{fy}" font-size="14.5" '
+                f'font-family="{MONO}">'
+                f'<tspan fill="{VERDE}">{USUARIO}@{HOST}</tspan>'
+                f'<tspan fill="{dim}"> ~ $ </tspan>'
+                f'<tspan fill="{texto}">{item[1]}</tspan></text>')
+        else:
+            lineas.append(
+                f'<text x="{x + 28}" y="{fy}" fill="{item[2]}" font-size="14.5" '
+                f'font-family="{MONO}">{item[1]}</text>')
+        fy += 30
+
+    # prompt final con el cursor, como en un terminal real
+    lineas.append(
+        f'<text x="{x + 28}" y="{fy}" font-size="14.5" font-family="{MONO}">'
+        f'<tspan fill="{VERDE}">{USUARIO}@{HOST}</tspan>'
+        f'<tspan fill="{dim}"> ~ $ </tspan></text>')
+    lineas.append(f'<rect x="{x + 82}" y="{fy - 13}" width="9" height="17" '
+                  f'fill="{AZUL}" opacity="0.8"/>')
+
     return f'''
   <g>
     <rect x="{x}" y="{y}" width="{ancho}" height="{alto}" rx="10"
-          fill="{relleno}" fill-opacity="0.55"
-          stroke="{AZUL}" stroke-opacity="0.28" stroke-width="1"/>
-    <rect x="{x}" y="{y}" width="3" height="{alto}" rx="1.5" fill="{DORADO}"
-          fill-opacity="0.85"/>
-
-    <text x="{x + 26}" y="{y + 40}" fill="{tx}" font-size="12"
-          font-family="{MONO}" letter-spacing="2.2" opacity="0.75">SISTEMA</text>
-    <text x="{x + 26}" y="{y + 66}" fill="{BLANCO}" font-size="19" font-weight="600"
-          font-family="{FUENTE}" letter-spacing="0.3">SIMMOP Veracruz</text>
-
-    <line x1="{x + 26}" y1="{y + 86}" x2="{x + ancho - 26}" y2="{y + 86}"
-          stroke="{AZUL}" stroke-opacity="0.22" stroke-width="1"/>
-
-    <text x="{x + 26}" y="{y + 112}" fill="{tx}" font-size="12"
-          font-family="{MONO}" letter-spacing="2.2" opacity="0.75">PUERTO</text>
-    <text x="{x + 26}" y="{y + 136}" fill="{BLANCO}" font-size="15"
-          font-family="{MONO}" letter-spacing="0.6">{COORD}</text>
-    <text x="{x + 26}" y="{y + 158}" fill="{tx}" font-size="13"
-          font-family="{MONO}" letter-spacing="0.6" opacity="0.8">{TZ}</text>
+          fill="{relleno}" stroke="{borde}" stroke-width="1"/>
+    <path d="M{x} {y + 10} a10 10 0 0 1 10 -10 h{ancho - 20} a10 10 0 0 1 10 10
+             v26 h-{ancho} z" fill="{barra}"/>
+    <line x1="{x}" y1="{y + 36}" x2="{x + ancho}" y2="{y + 36}"
+          stroke="{borde}" stroke-width="1"/>
+    <circle cx="{x + 24}" cy="{y + 18}" r="5.5" fill="{ROJO}"/>
+    <circle cx="{x + 44}" cy="{y + 18}" r="5.5" fill="{AMARILLO}"/>
+    <circle cx="{x + 64}" cy="{y + 18}" r="5.5" fill="{VERDE}"/>
+    <text x="{x + ancho / 2}" y="{y + 23}" fill="{dim}" font-size="12"
+          text-anchor="middle" font-family="{MONO}"
+          letter-spacing="0.8">{USUARIO}@{HOST}: ~</text>
+    {"".join(lineas)}
   </g>'''
 
 
 def banner(oscuro: bool) -> str:
-    fondo_a = "#050912" if oscuro else "#0a1226"
-    fondo_b = MARINO if oscuro else MARINO_CLARO
-    tx_nombre = BLANCO
-    tx_sec = GRIS if oscuro else AZUL_TENUE
-    b64 = escudo_b64()
-    cx_esc = 46 + ESCUDO / 2
-    tx = 46 + ESCUDO + 46
+    fondo = BG if oscuro else L_BG
+    dim = DIM if oscuro else L_DIM
+    nombre = TEXTO if oscuro else L_TEXTO
 
-    pan_ancho, pan_alto = 292, 200
-    pan_x = ANCHO - 46 - pan_ancho
-    pan_y = (ALTO - pan_alto) / 2
+    # geometría
+    term_x, term_y = 40, 46
+    term_ancho, term_alto = 800, 248
+    pan_ancho, pan_alto = 348, 248
+    pan_x = ANCHO - 40 - pan_ancho
+    pan_y = term_y
 
+    # el nombre va sobre la terminal, en el encabezado del banner
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {ANCHO} {ALTO}"
      width="{ANCHO}" height="{ALTO}" role="img"
-     aria-label="{NOMBRE} — {LINEA1}">
+     aria-label="Héctor Vega — mxhectorvega: Linux, dotfiles, homelab">
   <defs>
     <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="{fondo_a}"/>
-      <stop offset="55%" stop-color="{fondo_b}"/>
-      <stop offset="100%" stop-color="{fondo_a}"/>
+      <stop offset="0%" stop-color="{fondo}"/>
+      <stop offset="60%" stop-color="{BG2 if oscuro else L_BG2}"/>
+      <stop offset="100%" stop-color="{fondo}"/>
     </linearGradient>
-    <radialGradient id="brillo" cx="72%" cy="42%" r="60%">
-      <stop offset="0%" stop-color="{AZUL}" stop-opacity="0.15"/>
+    <radialGradient id="glow" cx="18%" cy="8%" r="70%">
+      <stop offset="0%" stop-color="{AZUL}" stop-opacity="0.14"/>
       <stop offset="100%" stop-color="{AZUL}" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{DORADO}" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="{DORADO}" stop-opacity="0.15"/>
-    </linearGradient>
   </defs>
 
-  <rect width="{ANCHO}" height="{ALTO}" rx="16" fill="url(#fondo)"/>
-  <rect width="{ANCHO}" height="{ALTO}" rx="16" fill="url(#brillo)"/>
-  {radar(960, 170)}
+  <rect width="{ANCHO}" height="{ALTO}" rx="14" fill="url(#fondo)"/>
+  <rect width="{ANCHO}" height="{ALTO}" rx="14" fill="url(#glow)"/>
 
-  <circle cx="{cx_esc}" cy="170" r="{ESCUDO / 2 + 6}" fill="none"
-          stroke="{DORADO}" stroke-width="1.5" opacity="0.5"/>
-  <image x="46" y="{170 - ESCUDO / 2}" width="{ESCUDO}" height="{ESCUDO}"
-         href="data:image/png;base64,{b64}"/>
+  <!-- identidad -->
+  <text x="40" y="30" fill="{nombre}" font-size="17" font-weight="700"
+        font-family="{FUENTE}" letter-spacing="0.4">mxhectorvega</text>
+  <text x="{ANCHO - 40}" y="30" fill="{dim}" font-size="12.5"
+        text-anchor="end" font-family="{MONO}"
+        letter-spacing="1.6">veracruz · méxico</text>
 
-  <text x="{tx}" y="104" fill="{tx_nombre}" font-size="50" font-weight="700"
-        font-family="{FUENTE}" letter-spacing="-0.5">{NOMBRE}</text>
+  {_terminal(term_x, term_y, term_ancho, term_alto, oscuro)}
+  {_specs(pan_x, pan_y, pan_ancho, pan_alto, oscuro)}
 
-  <rect x="{tx}" y="124" width="132" height="3" rx="1.5" fill="url(#oro)"/>
-
-  <text x="{tx}" y="160" fill="{tx_sec}" font-size="18"
-        font-family="{FUENTE}" letter-spacing="0.2">{LINEA1}</text>
-  <text x="{tx}" y="187" fill="{tx_sec}" font-size="18"
-        font-family="{FUENTE}" letter-spacing="0.2">{LINEA2}</text>
-  <text x="{tx}" y="214" fill="{tx_sec}" font-size="15" opacity="0.85"
-        font-family="{FUENTE}" letter-spacing="0.2">{LINEA3}</text>
-
-  <text x="{tx}" y="262" fill="{AZUL}" font-size="16" font-style="italic"
-        font-family="{SERIF}">{LEMA}</text>
-
-  <text x="{tx}" y="296" fill="{tx_sec}" font-size="12.5" opacity="0.7"
-        font-family="{MONO}" letter-spacing="1.4">mxhectorvega.github.io</text>
-{panel(pan_x, pan_y, pan_ancho, pan_alto, oscuro)}
+  <text x="40" y="{ALTO - 16}" fill="{dim}" font-size="12"
+        font-family="{MONO}" letter-spacing="0.6">Infraestructura, redes y
+    sistemas · Veracruz, México</text>
 </svg>
 '''
 
