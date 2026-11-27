@@ -83,15 +83,36 @@ mover paquetes entre máquinas sin volver a resolver dependencias a mano.
 Años tranquilos en lo público. No todo lo que se aprende se publica — y eso
 también es parte de la historia.
 
-### 2026 · Del escritorio al servicio
+### 2025–2026 · Dejar de armar el escritorio
+
+Después de años en Arch pasé a CachyOS. Y de ahí a Omarchy, donde llevo ya
+varios meses.
+
+No fue buscar algo nuevo. Fue reconocer que alguien había resuelto —y mejor— la
+parte que yo llevaba años resolviendo a mano. Omarchy trae Hyprland ya pensado,
+con criterio, en lugar de un escritorio que armé pieza por pieza durante meses.
+
+Aprender a reconocer eso también es aprender. No todo hay que escribirlo uno.
+
+### 2026 · Mis propios servicios
 
 `jellyfin-livetv-bridge`: convertir listas M3U/HLS en un tuner con guía para
 Jellyfin. Ya no es configuración — es software que resuelve un problema que
 tenía y que nadie había resuelto para mí.
 
 Y `simmop-veracruz`: ingesta, normalización y reporte de datos en tiempo real,
-con cero dependencias. Seis años después sigo haciendo lo mismo que el primer
-día — arreglar lo que no funciona — pero ahora el problema es otro.
+con cero dependencias.
+
+Pero el cambio que más me importa no está en ningún repositorio. Es correr mis
+propios servicios: mi instancia de IA, mis fotos, mis archivos, mis descargas,
+mis respaldos.
+
+No por desconfianza a lo que es gratis, sino por una razón simple: **si el
+servicio es mío, la información es mía**. Control total sobre mis datos, y la
+tranquilidad de saber exactamente dónde están.
+
+Seis años después sigo haciendo lo mismo que el primer día — arreglar lo que no
+funciona — pero ahora el problema es otro.
 
 ### Lo que no cambió
 
@@ -105,8 +126,9 @@ Y sigo empezando por el *«¿por qué?»*.
 
 ## En qué ando
 
-- 🐧 **Linux a fondo** — Arch de diario, pero también FreeBSD, Fedora y Debian.
-  Cuando algo no me gusta, lo parcheo o lo escribo.
+- 🐧 **Linux a fondo** — Omarchy de diario, con Arch por debajo. Antes Arch,
+  CachyOS, FreeBSD, Fedora y Debian. Cuando algo no me gusta, lo parcheo o lo
+  escribo.
 - 🪟 **Ricing y dotfiles** — gestores de ventanas minimalistas, barras de estado
   propias, temas e iconos. La configuración *es* el proyecto.
 - 🧩 **Suckless** — `dwm`, `dmenu`, `st`, `surf`, `tabbed`, `dwmblocks`:
@@ -172,7 +194,7 @@ Donde esto corre y donde aprendo lo que después aplico.
 | **Virtualización** | Nodos Proxmox VE · contenedores LXC y máquinas virtuales |
 | **Almacenamiento** | ZFS en espejo · NFS · respaldos con Proxmox Backup Server |
 | **Red** | Borde con OPNsense · segmentación, DHCP con reservas, DNS propio con filtrado · VPN de malla |
-| **Servicios** | Jellyfin · Immich · Nextcloud · Home Assistant · servidores de juego |
+| **Servicios** | Jellyfin · Immich · Nextcloud · Home Assistant · **instancia propia de IA** · servidores de juego |
 | **Publicación** | Túnel inverso con Zero Trust: nada expuesto por puerto abierto |
 
 ---
@@ -183,6 +205,7 @@ Donde esto corre y donde aprendo lo que después aplico.
 
 **Sistemas**
 
+![Omarchy](https://img.shields.io/badge/Omarchy-289c93?style=flat-square)
 ![Arch](https://img.shields.io/badge/Arch-1793D1?style=flat-square&logo=archlinux&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
 ![FreeBSD](https://img.shields.io/badge/FreeBSD-AB2B28?style=flat-square&logo=freebsd&logoColor=white)

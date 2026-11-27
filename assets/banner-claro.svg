@@ -1,57 +1,129 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340"
      width="1280" height="340" role="img"
-     aria-label="Héctor Vega — mxhectorvega: Linux, dotfiles, homelab">
+     aria-label="Héctor Vega — mxhectorvega: Linux, dotfiles, suckless, homelab">
+  <title>Héctor Vega — mxhectorvega</title>
   <defs>
     <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f4f5f7"/>
-      <stop offset="60%" stop-color="#e9ecf0"/>
-      <stop offset="100%" stop-color="#f4f5f7"/>
+      <stop offset="0%" stop-color="#fcfdfe"/>
+      <stop offset="100%" stop-color="#e6ecf3"/>
     </linearGradient>
-    <radialGradient id="glow" cx="18%" cy="8%" r="70%">
-      <stop offset="0%" stop-color="#2587cc" stop-opacity="0.14"/>
+    <linearGradient id="regla" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2587cc" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#2587cc"/>
+      <stop offset="100%" stop-color="#289c93" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="recorte">
+      <rect width="1280" height="340" rx="16"/>
+    </clipPath>
+    <pattern id="reticula" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.4" cy="1.4" r="1.4" fill="#0f1419"
+              fill-opacity="0.06"/>
+    </pattern>
+    <radialGradient id="aurora-a" cx="14%" cy="18%" r="62%">
+      <stop offset="0%" stop-color="#2587cc" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#2587cc" stop-opacity="0.07"/>
       <stop offset="100%" stop-color="#2587cc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aurora-b" cx="86%" cy="24%" r="58%">
+      <stop offset="0%" stop-color="#289c93" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#289c93" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#289c93" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aurora-c" cx="52%" cy="92%" r="66%">
+      <stop offset="0%" stop-color="#576ba5" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#576ba5" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#576ba5" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
-  <rect width="1280" height="340" rx="14" fill="url(#fondo)"/>
-  <rect width="1280" height="340" rx="14" fill="url(#glow)"/>
+  <g clip-path="url(#recorte)">
+    <rect width="1280" height="340" fill="url(#fondo)"/>
+    <rect x="-280" y="-180" width="1840" height="700"
+          fill="url(#aurora-a)">
+      <animateTransform attributeName="transform" type="translate"
+                        values="0 0; 32 -20; 0 0" dur="26s"
+                        begin="0s" repeatCount="indefinite"
+                        calcMode="spline"
+                        keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+    </rect>
+    <rect x="-280" y="-180" width="1840" height="700"
+          fill="url(#aurora-b)">
+      <animateTransform attributeName="transform" type="translate"
+                        values="0 0; 32 -20; 0 0" dur="32s"
+                        begin="-9s" repeatCount="indefinite"
+                        calcMode="spline"
+                        keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+    </rect>
+    <rect x="-280" y="-180" width="1840" height="700"
+          fill="url(#aurora-c)">
+      <animateTransform attributeName="transform" type="translate"
+                        values="0 0; 32 -20; 0 0" dur="30s"
+                        begin="-17s" repeatCount="indefinite"
+                        calcMode="spline"
+                        keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+    </rect>
+    <rect width="1280" height="340" fill="url(#reticula)"/>
 
-  <!-- identidad -->
-  <text x="40" y="30" fill="#16181c" font-size="17" font-weight="700"
-        font-family="Segoe UI, Ubuntu, Helvetica Neue, Arial, sans-serif" letter-spacing="0.4">mxhectorvega</text>
-  <text x="1240" y="30" fill="#5b6672" font-size="12.5"
-        text-anchor="end" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace"
-        letter-spacing="1.6">veracruz · méxico</text>
+    <!-- nombre -->
+    <text x="640.0" y="146" text-anchor="middle" fill="#0e1318"
+          font-family="Segoe UI, Ubuntu, Helvetica Neue, Arial, sans-serif" font-size="58" font-weight="700"
+          letter-spacing="-0.8">Héctor Vega</text>
 
-  
-  <g>
-    <rect x="40" y="46" width="800" height="248" rx="10"
-          fill="#e9ecf0" stroke="#d3d9e0" stroke-width="1"/>
-    <path d="M40 56 a10 10 0 0 1 10 -10 h780 a10 10 0 0 1 10 10
-             v26 h-800 z" fill="#dfe3e9"/>
-    <line x1="40" y1="82" x2="840" y2="82"
-          stroke="#d3d9e0" stroke-width="1"/>
-    <circle cx="64" cy="64" r="5.5" fill="#d12f2c"/>
-    <circle cx="84" cy="64" r="5.5" fill="#b08500"/>
-    <circle cx="104" cy="64" r="5.5" fill="#819400"/>
-    <text x="440.0" y="69" fill="#5b6672" font-size="12"
-          text-anchor="middle" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace"
-          letter-spacing="0.8">hector@vega: ~</text>
-    <text x="68" y="142" font-size="14.5" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace"><tspan fill="#819400">hector@vega</tspan><tspan fill="#5b6672"> ~ $ </tspan><tspan fill="#16181c">whoami</tspan></text><text x="68" y="172" fill="#dddddd" font-size="14.5" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace">Héctor Vega</text><text x="68" y="202" font-size="14.5" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace"><tspan fill="#819400">hector@vega</tspan><tspan fill="#5b6672"> ~ $ </tspan><tspan fill="#16181c">cat ~/intereses</tspan></text><text x="68" y="232" fill="#78838f" font-size="14.5" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace">linux · dotfiles · suckless · homelab · streaming</text><text x="68" y="262" font-size="14.5" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace"><tspan fill="#819400">hector@vega</tspan><tspan fill="#5b6672"> ~ $ </tspan></text><rect x="122" y="249" width="9" height="17" fill="#2587cc" opacity="0.8"/>
+    <!-- regla de acento -->
+    <rect x="566.0" y="168" width="148" height="2.5" rx="1.25"
+          fill="url(#regla)"/>
+
+    <!-- lema -->
+    <text x="640.0" y="198" text-anchor="middle" fill="#57626e"
+          font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" font-size="14.5">Arreglo lo que no funciona. Desde 2020.</text>
+
+    <g>
+      <rect x="314.2" y="224" width="98.6" height="36" rx="18.0"
+            fill="#ffffff" stroke="#cfd7df" stroke-width="1"/>
+      <text x="363.5" y="246.8"
+            text-anchor="middle" fill="#39424c"
+            font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" font-size="13.5">Omarchy</text>
+    </g>
+    <g>
+      <rect x="424.8" y="224" width="107.0" height="36" rx="18.0"
+            fill="#ffffff" stroke="#cfd7df" stroke-width="1"/>
+      <text x="478.3" y="246.8"
+            text-anchor="middle" fill="#39424c"
+            font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" font-size="13.5">Hyprland</text>
+    </g>
+    <g>
+      <rect x="543.8" y="224" width="98.6" height="36" rx="18.0"
+            fill="#ffffff" stroke="#cfd7df" stroke-width="1"/>
+      <text x="593.1" y="246.8"
+            text-anchor="middle" fill="#39424c"
+            font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" font-size="13.5">Proxmox</text>
+    </g>
+    <g>
+      <rect x="654.4" y="224" width="65.1" height="36" rx="18.0"
+            fill="#ffffff" stroke="#cfd7df" stroke-width="1"/>
+      <text x="686.9" y="246.8"
+            text-anchor="middle" fill="#39424c"
+            font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" font-size="13.5">ZFS</text>
+    </g>
+    <g>
+      <rect x="731.5" y="224" width="90.2" height="36" rx="18.0"
+            fill="#ffffff" stroke="#cfd7df" stroke-width="1"/>
+      <text x="776.6" y="246.8"
+            text-anchor="middle" fill="#39424c"
+            font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" font-size="13.5">Docker</text>
+    </g>
+    <g>
+      <rect x="833.7" y="224" width="132.1" height="36" rx="18.0"
+            fill="#ffffff" stroke="#cfd7df" stroke-width="1"/>
+      <text x="899.7" y="246.8"
+            text-anchor="middle" fill="#39424c"
+            font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" font-size="13.5">self-hosted</text>
+    </g>
+
+    <!-- pie -->
+    <text x="64" y="314" fill="#4e5864" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace"
+          font-size="12" letter-spacing="1.1">Linux · dotfiles · suckless · homelab</text>
+    <text x="1216" y="314" text-anchor="end" fill="#4e5864"
+          font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" font-size="12" letter-spacing="1.1">mxhectorvega.github.io</text>
   </g>
-  
-  <g>
-    <rect x="892" y="46" width="348" height="248" rx="9"
-          fill="#ffffff" stroke="#d3d9e0" stroke-width="1"/>
-    <circle cx="914" cy="68" r="3.5" fill="#2587cc"/>
-    <text x="928" y="73" fill="#5b6672" font-size="11.5"
-          font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="1.8">SPECS</text>
-    <line x1="914" y1="84" x2="1218" y2="84"
-          stroke="#d3d9e0" stroke-width="1"/>
-    <text x="914" y="98" fill="#2587cc" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.4">os</text><text x="984" y="98" fill="#16181c" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.2">Arch Linux</text><text x="914" y="123" fill="#289c93" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.4">wm</text><text x="984" y="123" fill="#16181c" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.2">Hyprland · bspwm · sway</text><text x="914" y="148" fill="#819400" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.4">shell</text><text x="984" y="148" fill="#16181c" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.2">zsh</text><text x="914" y="173" fill="#b08500" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.4">term</text><text x="984" y="173" fill="#16181c" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.2">foot · alacritty · kitty</text><text x="914" y="198" fill="#9aa0e0" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.4">stack</text><text x="984" y="198" fill="#16181c" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.2">suckless · C · Python</text><text x="914" y="223" fill="#d12f2c" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.4">home</text><text x="984" y="223" fill="#16181c" font-size="13" font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.2">self-hosted</text>
-  </g>
-
-  <text x="40" y="324" fill="#5b6672" font-size="12"
-        font-family="SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace" letter-spacing="0.6">Infraestructura, redes y
-    sistemas · Veracruz, México</text>
 </svg>

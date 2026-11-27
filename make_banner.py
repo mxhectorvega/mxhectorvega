@@ -3,17 +3,19 @@
 # SPDX-FileCopyrightText: 2026 Héctor Vega <mxhectorvega@gmail.com>
 """Genera el banner del perfil de GitHub.
 
-La identidad no es un logo: es el propio entorno. La paleta sale del
-`foot.ini` del autor (su terminal), que es la definición literal de su
-identidad visual:
+Composición centrada sobre un fondo de aurora animada y una retícula de
+puntos tenue. Sin ventanas de terminal simuladas ni tarjetas de
+especificaciones: la identidad la dan la tipografía y el color, no un
+mockup. Un banner que finge ser una captura se lee como plantilla; uno
+que solo usa forma y color se lee como marca.
+
+La paleta sale del `foot.ini` del autor (el terminal que él configuró),
+que es la definición literal de su identidad visual:
 
     background #0f0f0f   foreground #dddddd   black   #263640
     red        #d12f2c   green      #819400   yellow  #b08500
     blue       #2587cc   magenta    #696ebf   cyan    #289c93
     white      #bfbaac                        acento  #576ba5
-
-La composición es una ventana de terminal a la izquierda y un panel de
-especificaciones a la derecha: el lenguaje visual del propio autor.
 
 Salida: assets/banner-oscuro.svg y assets/banner-claro.svg
 """
@@ -26,180 +28,196 @@ RAIZ = Path(__file__).resolve().parent
 ASSETS = RAIZ / "assets"
 
 ANCHO, ALTO = 1280, 340
+RADIO = 16
 
-# --- paleta, tomada del foot.ini del autor ---
-BG = "#0f0f0f"
-BG2 = "#15181c"
-BARRA = "#1b1f24"
-TEXTO = "#dddddd"
-DIM = "#78838f"
+# --- acentos, tomados del foot.ini del autor ---
 AZUL = "#2587cc"
 VIOLETA = "#576ba5"
 CIAN = "#289c93"
-AMARILLO = "#b08500"
-VERDE = "#819400"
-ROJO = "#d12f2c"
 
-# --- variante clara (mismos acentos, fondo invertido) ---
-L_BG = "#f4f5f7"
-L_BG2 = "#e9ecf0"
-L_BARRA = "#dfe3e9"
-L_TEXTO = "#16181c"
-L_DIM = "#5b6672"
-
-MONO = "SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace"
 FUENTE = "Segoe UI, Ubuntu, Helvetica Neue, Arial, sans-serif"
+MONO = "SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace"
 
-USUARIO = "hector"
-HOST = "vega"
+NOMBRE = "Héctor Vega"
+LEMA = "Arreglo lo que no funciona. Desde 2020."
+PIE_IZQ = "Linux · dotfiles · suckless · homelab"
+PIE_DER = "mxhectorvega.github.io"
 
-#: (etiqueta, valor, color) del panel de especificaciones.
-#: Todo verificado en los repositorios públicos del autor.
-SPECS = [
-    ("os",     "Arch Linux",                    AZUL),
-    ("wm",     "Hyprland · bspwm · sway",       CIAN),
-    ("shell",  "zsh",                           VERDE),
-    ("term",   "foot · alacritty · kitty",      AMARILLO),
-    ("stack",  "suckless · C · Python",         "#9aa0e0"),
-    ("home",   "self-hosted",                   ROJO),
+#: Lo que corre hoy. Omarchy es Arch, pero decir "Arch" cuando el
+#: escritorio es Omarchy es quedarse corto.
+CHIPS = ["Omarchy", "Hyprland", "Proxmox", "ZFS", "Docker", "self-hosted"]
+
+#: (nombre, color, cx, cy, r, retardo, duración) de las manchas de aurora.
+#: Derivan despacio y con ciclos largos: se percibe vida, no movimiento.
+MANCHAS = [
+    ("a", AZUL,    "14%", "18%", "62%", "0s",   26),
+    ("b", CIAN,    "86%", "24%", "58%", "-9s",  32),
+    ("c", VIOLETA, "52%", "92%", "66%", "-17s", 30),
 ]
 
-#: Líneas que se escriben dentro de la terminal.
-TERMINAL = [
-    ("prompt", "whoami"),
-    ("salida", "Héctor Vega", TEXTO),
-    ("prompt", "cat ~/intereses"),
-    ("salida", "linux · dotfiles · suckless · homelab · streaming", DIM),
-]
+TEMAS = {
+    "oscuro": {
+        "fondo_a": "#07080a",
+        "fondo_b": "#12161d",
+        "texto": "#f5f7f9",
+        "tenue": "#8b96a2",
+        "muy_tenue": "#98a4b2",
+        "chip_texto": "#cdd6df",
+        "chip_borde": "#2f3742",
+        "chip_fondo": "#141920",
+        "punto": "#ffffff",
+        "punto_opacidad": "0.055",
+        "aurora_opacidad": "0.62",
+    },
+    "claro": {
+        "fondo_a": "#fcfdfe",
+        "fondo_b": "#e6ecf3",
+        "texto": "#0e1318",
+        "tenue": "#57626e",
+        "muy_tenue": "#4e5864",
+        "chip_texto": "#39424c",
+        "chip_borde": "#cfd7df",
+        "chip_fondo": "#ffffff",
+        "punto": "#0f1419",
+        "punto_opacidad": "0.06",
+        "aurora_opacidad": "0.34",
+    },
+}
 
 
-def _specs(x: float, y: float, ancho: float, alto: float, oscuro: bool) -> str:
-    """Panel derecho: las especificaciones, en monoespaciada."""
-    dim = DIM if oscuro else L_DIM
-    texto = TEXTO if oscuro else L_TEXTO
-    relleno = "#101418" if oscuro else "#ffffff"
-    borde = "#23282e" if oscuro else "#d3d9e0"
-    filas = []
-    for i, (etiqueta, valor, color) in enumerate(SPECS):
-        fy = y + 52 + i * 25
-        filas.append(
-            f'<text x="{x + 22}" y="{fy}" fill="{color}" font-size="13" '
-            f'font-family="{MONO}" letter-spacing="0.4">{etiqueta}</text>'
-            f'<text x="{x + 92}" y="{fy}" fill="{texto}" font-size="13" '
-            f'font-family="{MONO}" letter-spacing="0.2">{valor}</text>')
-    return f'''
-  <g>
-    <rect x="{x}" y="{y}" width="{ancho}" height="{alto}" rx="9"
-          fill="{relleno}" stroke="{borde}" stroke-width="1"/>
-    <circle cx="{x + 22}" cy="{y + 22}" r="3.5" fill="{AZUL}"/>
-    <text x="{x + 36}" y="{y + 27}" fill="{dim}" font-size="11.5"
-          font-family="{MONO}" letter-spacing="1.8">SPECS</text>
-    <line x1="{x + 22}" y1="{y + 38}" x2="{x + ancho - 22}" y2="{y + 38}"
-          stroke="{borde}" stroke-width="1"/>
-    {"".join(filas)}
-  </g>'''
+# --------------------------------------------------------------- medidas
+
+def ancho_texto(texto: str, tam: float, mono: bool = False) -> float:
+    """Ancho aproximado de un texto.
+
+    No se puede medir la fuente real: la elige el visor del SVG, no
+    nosotros. Se usa un factor por carácter y se deja holgura, en vez de
+    apretar los elementos y arriesgar solapamientos.
+    """
+    return len(texto) * (0.62 if mono else 0.56) * tam
 
 
-def _terminal(x: float, y: float, ancho: float, alto: float, oscuro: bool) -> str:
-    """Ventana de terminal con la barra de título y el prompt."""
-    barra = BARRA if oscuro else L_BARRA
-    relleno = BG2 if oscuro else L_BG2
-    texto = TEXTO if oscuro else L_TEXTO
-    dim = DIM if oscuro else L_DIM
-    borde = "#23282e" if oscuro else "#d3d9e0"
+def ancho_chip(texto: str, tam: float = 13.5, relleno: float = 20) -> float:
+    return ancho_texto(texto, tam, mono=True) + relleno * 2
 
-    lineas = []
-    fy = y + 96
-    for item in TERMINAL:
-        if item[0] == "prompt":
-            lineas.append(
-                f'<text x="{x + 28}" y="{fy}" font-size="14.5" '
-                f'font-family="{MONO}">'
-                f'<tspan fill="{VERDE}">{USUARIO}@{HOST}</tspan>'
-                f'<tspan fill="{dim}"> ~ $ </tspan>'
-                f'<tspan fill="{texto}">{item[1]}</tspan></text>')
-        else:
-            lineas.append(
-                f'<text x="{x + 28}" y="{fy}" fill="{item[2]}" font-size="14.5" '
-                f'font-family="{MONO}">{item[1]}</text>')
-        fy += 30
 
-    # prompt final con el cursor, como en un terminal real
-    lineas.append(
-        f'<text x="{x + 28}" y="{fy}" font-size="14.5" font-family="{MONO}">'
-        f'<tspan fill="{VERDE}">{USUARIO}@{HOST}</tspan>'
-        f'<tspan fill="{dim}"> ~ $ </tspan></text>')
-    lineas.append(f'<rect x="{x + 82}" y="{fy - 13}" width="9" height="17" '
-                  f'fill="{AZUL}" opacity="0.8"/>')
+# ------------------------------------------------------------ fragmentos
+
+def defs(t: dict) -> str:
+    """Gradientes, retícula y las tres manchas de aurora."""
+    manchas = "".join(
+        f'''
+    <radialGradient id="aurora-{n}" cx="{cx}" cy="{cy}" r="{r}">
+      <stop offset="0%" stop-color="{c}" stop-opacity="{t['aurora_opacidad']}"/>
+      <stop offset="55%" stop-color="{c}" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="{c}" stop-opacity="0"/>
+    </radialGradient>'''
+        for n, c, cx, cy, r, _, _ in MANCHAS)
 
     return f'''
-  <g>
-    <rect x="{x}" y="{y}" width="{ancho}" height="{alto}" rx="10"
-          fill="{relleno}" stroke="{borde}" stroke-width="1"/>
-    <path d="M{x} {y + 10} a10 10 0 0 1 10 -10 h{ancho - 20} a10 10 0 0 1 10 10
-             v26 h-{ancho} z" fill="{barra}"/>
-    <line x1="{x}" y1="{y + 36}" x2="{x + ancho}" y2="{y + 36}"
-          stroke="{borde}" stroke-width="1"/>
-    <circle cx="{x + 24}" cy="{y + 18}" r="5.5" fill="{ROJO}"/>
-    <circle cx="{x + 44}" cy="{y + 18}" r="5.5" fill="{AMARILLO}"/>
-    <circle cx="{x + 64}" cy="{y + 18}" r="5.5" fill="{VERDE}"/>
-    <text x="{x + ancho / 2}" y="{y + 23}" fill="{dim}" font-size="12"
-          text-anchor="middle" font-family="{MONO}"
-          letter-spacing="0.8">{USUARIO}@{HOST}: ~</text>
-    {"".join(lineas)}
-  </g>'''
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{t['fondo_a']}"/>
+      <stop offset="100%" stop-color="{t['fondo_b']}"/>
+    </linearGradient>
+    <linearGradient id="regla" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{AZUL}" stop-opacity="0"/>
+      <stop offset="50%" stop-color="{AZUL}"/>
+      <stop offset="100%" stop-color="{CIAN}" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="recorte">
+      <rect width="{ANCHO}" height="{ALTO}" rx="{RADIO}"/>
+    </clipPath>
+    <pattern id="reticula" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.4" cy="1.4" r="1.4" fill="{t['punto']}"
+              fill-opacity="{t['punto_opacidad']}"/>
+    </pattern>{manchas}'''
 
 
-def banner(oscuro: bool) -> str:
-    fondo = BG if oscuro else L_BG
-    dim = DIM if oscuro else L_DIM
-    nombre = TEXTO if oscuro else L_TEXTO
+def aurora_svg() -> str:
+    """Las manchas de color, cada una animada desde dentro.
 
-    # geometría
-    term_x, term_y = 40, 46
-    term_ancho, term_alto = 800, 248
-    pan_ancho, pan_alto = 348, 248
-    pan_x = ANCHO - 40 - pan_ancho
-    pan_y = term_y
+    `animateTransform` tiene que ser hijo del elemento que anima: en
+    `<defs>` no hace nada.
+    """
+    piezas = []
+    for n, _, _, _, _, retardo, dur in MANCHAS:
+        piezas.append(f'''
+    <rect x="-280" y="-180" width="{ANCHO + 560}" height="{ALTO + 360}"
+          fill="url(#aurora-{n})">
+      <animateTransform attributeName="transform" type="translate"
+                        values="0 0; 32 -20; 0 0" dur="{dur}s"
+                        begin="{retardo}" repeatCount="indefinite"
+                        calcMode="spline"
+                        keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+    </rect>''')
+    return "".join(piezas)
 
-    # el nombre va sobre la terminal, en el encabezado del banner
+
+def chips_svg(t: dict) -> str:
+    """Fila de chips centrada, repartida según el ancho estimado."""
+    tam, alto, hueco = 13.5, 36, 12
+    anchos = [ancho_chip(c, tam) for c in CHIPS]
+    total = sum(anchos) + hueco * (len(CHIPS) - 1)
+    x = (ANCHO - total) / 2
+
+    piezas = []
+    for chip, ancho in zip(CHIPS, anchos):
+        piezas.append(f'''
+    <g>
+      <rect x="{x:.1f}" y="224" width="{ancho:.1f}" height="{alto}" rx="{alto / 2}"
+            fill="{t['chip_fondo']}" stroke="{t['chip_borde']}" stroke-width="1"/>
+      <text x="{x + ancho / 2:.1f}" y="{224 + alto / 2 + 4.8:.1f}"
+            text-anchor="middle" fill="{t['chip_texto']}"
+            font-family="{MONO}" font-size="{tam}">{chip}</text>
+    </g>''')
+        x += ancho + hueco
+    return "".join(piezas)
+
+
+# ---------------------------------------------------------------- banner
+
+def banner(t: dict) -> str:
+    ancho_regla = 148
+    x_regla = (ANCHO - ancho_regla) / 2
+
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {ANCHO} {ALTO}"
      width="{ANCHO}" height="{ALTO}" role="img"
-     aria-label="Héctor Vega — mxhectorvega: Linux, dotfiles, homelab">
-  <defs>
-    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="{fondo}"/>
-      <stop offset="60%" stop-color="{BG2 if oscuro else L_BG2}"/>
-      <stop offset="100%" stop-color="{fondo}"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="18%" cy="8%" r="70%">
-      <stop offset="0%" stop-color="{AZUL}" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="{AZUL}" stop-opacity="0"/>
-    </radialGradient>
+     aria-label="{NOMBRE} — mxhectorvega: Linux, dotfiles, suckless, homelab">
+  <title>{NOMBRE} — mxhectorvega</title>
+  <defs>{defs(t)}
   </defs>
 
-  <rect width="{ANCHO}" height="{ALTO}" rx="14" fill="url(#fondo)"/>
-  <rect width="{ANCHO}" height="{ALTO}" rx="14" fill="url(#glow)"/>
+  <g clip-path="url(#recorte)">
+    <rect width="{ANCHO}" height="{ALTO}" fill="url(#fondo)"/>{aurora_svg()}
+    <rect width="{ANCHO}" height="{ALTO}" fill="url(#reticula)"/>
 
-  <!-- identidad -->
-  <text x="40" y="30" fill="{nombre}" font-size="17" font-weight="700"
-        font-family="{FUENTE}" letter-spacing="0.4">mxhectorvega</text>
-  <text x="{ANCHO - 40}" y="30" fill="{dim}" font-size="12.5"
-        text-anchor="end" font-family="{MONO}"
-        letter-spacing="1.6">veracruz · méxico</text>
+    <!-- nombre -->
+    <text x="{ANCHO / 2}" y="146" text-anchor="middle" fill="{t['texto']}"
+          font-family="{FUENTE}" font-size="58" font-weight="700"
+          letter-spacing="-0.8">{NOMBRE}</text>
 
-  {_terminal(term_x, term_y, term_ancho, term_alto, oscuro)}
-  {_specs(pan_x, pan_y, pan_ancho, pan_alto, oscuro)}
+    <!-- regla de acento -->
+    <rect x="{x_regla:.1f}" y="168" width="{ancho_regla}" height="2.5" rx="1.25"
+          fill="url(#regla)"/>
 
-  <text x="40" y="{ALTO - 16}" fill="{dim}" font-size="12"
-        font-family="{MONO}" letter-spacing="0.6">Infraestructura, redes y
-    sistemas · Veracruz, México</text>
+    <!-- lema -->
+    <text x="{ANCHO / 2}" y="198" text-anchor="middle" fill="{t['tenue']}"
+          font-family="{MONO}" font-size="14.5">{LEMA}</text>
+{chips_svg(t)}
+
+    <!-- pie -->
+    <text x="64" y="314" fill="{t['muy_tenue']}" font-family="{MONO}"
+          font-size="12" letter-spacing="1.1">{PIE_IZQ}</text>
+    <text x="{ANCHO - 64}" y="314" text-anchor="end" fill="{t['muy_tenue']}"
+          font-family="{MONO}" font-size="12" letter-spacing="1.1">{PIE_DER}</text>
+  </g>
 </svg>
 '''
 
 
 if __name__ == "__main__":
     ASSETS.mkdir(exist_ok=True)
-    for nombre, oscuro in (("banner-oscuro.svg", True), ("banner-claro.svg", False)):
-        (ASSETS / nombre).write_text(banner(oscuro), encoding="utf-8")
-        print("generado:", nombre, (ASSETS / nombre).stat().st_size, "bytes")
+    for nombre, tema in TEMAS.items():
+        ruta = ASSETS / f"banner-{nombre}.svg"
+        ruta.write_text(banner(tema), encoding="utf-8")
+        print(f"  {ruta.name}  {ruta.stat().st_size} bytes")
